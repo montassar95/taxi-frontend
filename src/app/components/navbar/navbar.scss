@@ -1,0 +1,11 @@
+ .drawer-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.drawer-lang-row app-lang-switcher {
+  flex-shrink: 0;
+  display: flex;
+}

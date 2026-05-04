@@ -1,0 +1,55 @@
+<section class="video-section">
+  <div class="video-container">
+
+    <div class="video-header">
+      <h2 class="video-title">Découvrez notre plateforme</h2>
+      <p class="video-subtitle">Regardez comment fonctionne notre système de gestion de taxis</p>
+    </div>
+
+    <div class="video-wrapper">
+
+      <div
+        class="video-preview"
+        *ngIf="!isPlaying"
+        (click)="playVideo()"
+        role="button"
+        tabindex="0"
+        (keydown.enter)="playVideo()"
+        (keydown.space)="playVideo()"
+        [style.backgroundImage]="'url(' + previewImage + ')'">
+
+        <div class="overlay"></div>
+
+        <div class="play-button-wrapper">
+          <div class="play-button" aria-label="Lancer la vidéo">
+            <div class="pulse-ring"></div>
+            <div class="pulse-ring delay"></div>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.14v14l11-7-11-7z"/>
+            </svg>
+          </div>
+          <span class="play-label">Regarder la démo</span>
+        </div>
+
+        <div class="video-badge">▶ Démo</div>
+
+      </div>
+
+      <iframe
+        *ngIf="isPlaying"
+        [src]="videoUrl"
+        class="video-iframe"
+        title="Démonstration de la plateforme taxi"
+        frameborder="0"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+
+    </div>
+
+    <div class="video-controls" *ngIf="isPlaying">
+      <button (click)="closeVideo()" class="close-button">✕ Fermer la vidéo</button>
+    </div>
+
+  </div>
+</section>

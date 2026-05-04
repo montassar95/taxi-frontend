@@ -1,0 +1,283 @@
+// ============================
+// TOKENS
+// ============================
+$bg: #0a0f1e;
+$surface: #111827;
+$accent: #3b82f6;
+$accent-glow: rgba(59, 130, 246, 0.4);
+$text: #f1f5f9;
+$muted: #64748b;
+
+// ============================
+// SECTION
+// ============================
+.video-section {
+  padding: 5rem 1.5rem;
+  background: $bg;
+  color: $text;
+  position: relative;
+  overflow: hidden;
+
+  // Halo de fond décoratif
+  &::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+}
+
+.video-container {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+// ============================
+// EN-TÊTE
+// ============================
+.video-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.video-title {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 800;
+  color: $text;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.75rem;
+
+  // Dégradé sur le titre
+  background: linear-gradient(135deg, #e2e8f0 0%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.video-subtitle {
+  font-size: 1.1rem;
+  color: $muted;
+  margin: 0;
+  max-width: 500px;
+  margin-inline: auto;
+  line-height: 1.6;
+}
+
+// ============================
+// WRAPPER VIDÉO (ratio 16:9)
+// ============================
+.video-wrapper {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #000;
+
+  // Bordure subtile
+  outline: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 0 0 1px rgba(59, 130, 246, 0.15),
+    0 30px 80px rgba(0, 0, 0, 0.7),
+    0 0 60px rgba(59, 130, 246, 0.06);
+}
+
+// ============================
+// APERÇU - THUMBNAIL EN FOND
+// ============================
+.video-preview {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  // ✅ La miniature YouTube est définie via [style.backgroundImage] dans le HTML
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: transform 0.6s ease;
+
+  &:hover {
+    transform: scale(1.02);
+
+    .overlay {
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.75) 0%,
+        rgba(0, 0, 0, 0.2) 60%,
+        rgba(0, 0, 0, 0.35) 100%
+      );
+    }
+
+    .play-button {
+      transform: scale(1.12);
+      box-shadow:
+        0 0 0 12px rgba(255, 255, 255, 0.08),
+        0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .play-label {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+// ============================
+// OVERLAY
+// ============================
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.4) 0%,
+    rgba(0, 0, 0, 0.1) 50%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+  transition: background 0.4s ease;
+  z-index: 1;
+}
+
+// ============================
+// BOUTON PLAY
+// ============================
+.play-button-wrapper {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.play-button {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(48, 45, 45, 0.664);
+  color: #f6f6f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.45),
+    0 0 0 2px rgba(255, 255, 255, 0.2);
+
+  svg {
+    width: 32px;
+    height: 32px;
+    margin-left: 4px; // Centrage optique du triangle
+  }
+
+  @media (max-width: 480px) {
+    width: 60px;
+    height: 60px;
+    svg { width: 24px; height: 24px; }
+  }
+}
+
+// ============================
+// ANNEAUX PULSANTS
+// ============================
+.pulse-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  animation: pulse 2.2s ease-out infinite;
+  pointer-events: none;
+
+  &.delay {
+    animation-delay: 1.1s;
+  }
+}
+
+@keyframes pulse {
+  0%   { transform: scale(1);    opacity: 0.7; }
+  100% { transform: scale(1.6);  opacity: 0; }
+}
+
+// ============================
+// LABEL SOUS LE BOUTON
+// ============================
+.play-label {
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+
+  @media (max-width: 480px) {
+    display: none;
+  }
+}
+
+// ============================
+// BADGE EN BAS À GAUCHE
+// ============================
+.video-badge {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 3;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  letter-spacing: 0.05em;
+}
+
+// ============================
+// IFRAME
+// ============================
+.video-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+// ============================
+// CONTRÔLES (fermer)
+// ============================
+.video-controls {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+.close-button {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: $muted;
+  padding: 0.6rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  letter-spacing: 0.03em;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: $text;
+  }
+}

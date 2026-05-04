@@ -1,0 +1,270 @@
+<div class="layout">
+
+  <!-- ══ SIDEBAR ══════════════════════════════════════════════════════════ -->
+  <aside class="sidebar">
+
+    <div class="sb-logo">
+      <span class="sb-logo-icon">🚖</span>
+      <span class="sb-logo-text">NCK Admin</span>
+    </div>
+
+    <nav class="sb-nav">
+      <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </a>
+      <a routerLink="/admin/rides" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🚖</span>
+        <span>Courses</span>
+      </a>
+      <a routerLink="/admin/map" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🗺️</span>
+        <span>Carte live</span>
+      </a>
+      <a routerLink="/admin/requests" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📬</span>
+        <span>Demandes</span>
+      </a>
+      <a routerLink="/admin/messages" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📩</span>
+        <span>Messages</span>
+        <span class="nav-badge" *ngIf="nonLus() > 0">{{ nonLus() }}</span>
+      </a>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar">{{ adminName[0] }}</div>
+        <div class="sb-user-info">
+          <span class="sb-name">{{ adminName }}</span>
+          <span class="sb-role">Administrateur</span>
+        </div>
+      </div>
+      <button class="sb-logout" (click)="logout()">Déconnexion</button>
+    </div>
+
+  </aside>
+
+  <!-- ══ MAIN ══════════════════════════════════════════════════════════════ -->
+  <main class="main">
+    <div class="page">
+
+      <!-- ── En-tête ─────────────────────────────────────────────────────── -->
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+            Messages reçus
+          </h1>
+          <p class="page-sub">Formulaire de contact — NCK Services Taxi</p>
+        </div>
+
+        <div class="page-actions">
+          <div class="badge-unread" *ngIf="nonLus() > 0">
+            <span class="badge-dot"></span>
+            {{ nonLus() }} non lu{{ nonLus() > 1 ? 's' : '' }}
+          </div>
+          <button class="btn-refresh" (click)="load()" [disabled]="loading()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                 [style.animation]="loading() ? 'spin .8s linear infinite' : 'none'">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+            </svg>
+            Actualiser
+          </button>
+        </div>
+      </header>
+
+      <!-- ── Filtres ──────────────────────────────────────────────────────── -->
+      <div class="filters">
+        <button
+          *ngFor="let f of filters"
+          class="chip"
+          [class]="f.cls"
+          [class.active]="activeFilter() === f.key"
+          (click)="setFilter(f.key)">
+          <span *ngIf="f.key === 'URGENT'" class="chip-icon">⚡</span>
+          {{ f.label }}
+          <span class="chip-count">{{ countBy(f.key) }}</span>
+        </button>
+      </div>
+
+      <!-- ── Corps ───────────────────────────────────────────────────────── -->
+      <section class="content">
+
+        <!-- Chargement -->
+        <div class="state" *ngIf="loading()">
+          <div class="spinner"></div>
+          <span>Chargement des messages…</span>
+        </div>
+
+        <!-- Erreur -->
+        <div class="state state-error" *ngIf="error() && !loading()">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <p>{{ error() }}</p>
+          <button class="btn-retry" (click)="load()">Réessayer</button>
+        </div>
+
+        <!-- Vide -->
+        <div class="state" *ngIf="!loading() && !error() && filtered().length === 0">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+            <polyline points="22,6 12,13 2,6"/>
+          </svg>
+          <p>Aucun message trouvé</p>
+        </div>
+
+        <!-- Split view liste + détail -->
+        <div class="split" *ngIf="!loading() && !error() && filtered().length > 0">
+
+          <!-- Liste -->
+          <div class="msg-list">
+            <div
+              *ngFor="let m of filtered()"
+              class="msg-row"
+              [class.is-active]="selected()?.id === m.id"
+              [class.is-unread]="m.statut === 'NON_LU'"
+              [class.is-urgent]="m.urgent"
+              (click)="select(m)">
+
+              <div class="row-avatar">
+                {{ initials(m) }}
+                <span class="row-urgent-dot" *ngIf="m.urgent"></span>
+              </div>
+
+              <div class="row-body">
+                <div class="row-top">
+                  <span class="row-name">{{ m.prenom }} {{ m.nom }}</span>
+                  <span class="row-date">{{ m.createdAt | date:'dd/MM HH:mm' }}</span>
+                </div>
+                <div class="row-sujet">{{ sujetLabel(m.sujet) }}</div>
+                <div class="row-preview">{{ m.message | slice:0:80 }}…</div>
+              </div>
+
+              <span class="statut-dot" [ngClass]="statutClass(m.statut)"></span>
+            </div>
+          </div>
+
+          <!-- Détail -->
+          <div class="msg-detail" *ngIf="selected(); else noSelection">
+
+            <!-- Header contact -->
+            <div class="detail-header">
+              <div class="detail-avatar">{{ initials(selected()!) }}</div>
+              <div class="detail-contact">
+                <div class="detail-name">{{ selected()!.prenom }} {{ selected()!.nom }}</div>
+                <div class="detail-email">{{ selected()!.email }}</div>
+                <div class="detail-tel" *ngIf="selected()!.telephone">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.07 1.18 2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16z"/>
+                  </svg>
+                  {{ selected()!.telephone }}
+                </div>
+              </div>
+              <div class="detail-meta">
+                <span class="statut-pill" [ngClass]="statutClass(selected()!.statut)">
+                  {{ statutLabel(selected()!.statut) }}
+                </span>
+                <span class="urgent-pill" *ngIf="selected()!.urgent">⚡ URGENT</span>
+              </div>
+            </div>
+
+            <hr class="divider">
+
+            <!-- Sujet + date -->
+            <div class="detail-info">
+              <div class="info-row">
+                <span class="info-label">Sujet</span>
+                <span class="info-val">{{ sujetLabel(selected()!.sujet) }}</span>
+              </div>
+              <div class="info-row">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span class="info-date">{{ selected()!.createdAt | date:"dd MMMM yyyy 'à' HH:mm" }}</span>
+              </div>
+            </div>
+
+            <!-- Message -->
+            <div class="detail-message">{{ selected()!.message }}</div>
+
+            <hr class="divider">
+
+            <!-- Actions -->
+            <div class="detail-actions">
+              <button class="act act-green"
+                *ngIf="selected()!.statut === 'NON_LU' || selected()!.statut === 'LU'"
+                (click)="changeStatut('TRAITE')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                Marquer traité
+              </button>
+
+              <button class="act act-purple"
+                *ngIf="selected()!.statut !== 'ARCHIVE'"
+                (click)="changeStatut('ARCHIVE')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="21 8 21 21 3 21 3 8"/>
+                  <rect x="1" y="3" width="22" height="5"/>
+                  <line x1="10" y1="12" x2="14" y2="12"/>
+                </svg>
+                Archiver
+              </button>
+
+              <button class="act act-blue"
+                *ngIf="selected()!.statut === 'ARCHIVE'"
+                (click)="changeStatut('NON_LU')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="1 4 1 10 7 10"/>
+                  <path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
+                </svg>
+                Restaurer
+              </button>
+
+              <a class="act act-gold" href="mailto:{{ selected()!.email }}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 17 4 12 9 7"/>
+                  <path d="M20 18v-2a4 4 0 00-4-4H4"/>
+                </svg>
+                Répondre
+              </a>
+
+              <button class="act act-red ml-auto" (click)="deleteMsg()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>
+                  <path d="M9 6V4h6v2"/>
+                </svg>
+                Supprimer
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Pas de sélection -->
+          <ng-template #noSelection>
+            <div class="no-selection">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+              <p>Sélectionnez un message</p>
+            </div>
+          </ng-template>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+</div>

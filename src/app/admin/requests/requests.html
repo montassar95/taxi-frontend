@@ -1,0 +1,211 @@
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <span>🚖</span>
+      <span class="sb-title">NCK Admin</span>
+    </div>
+      <nav class="sb-nav">
+      <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </a>
+      <a routerLink="/admin/rides" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🚖</span>
+        <span>Courses</span>
+      </a>
+      <a routerLink="/admin/map" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🗺️</span>
+        <span>Carte live</span>
+      </a>
+
+      <a routerLink="/admin/requests" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📬</span>
+        <span>Demandes</span>
+      </a>
+      <a routerLink="/admin/messages" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📩</span>
+        <span>Messages
+            <!-- <span class="badge" *ngIf="nonLus > 0">{{ nonLus }}</span> -->
+        </span>
+      </a>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar">{{ (adminName || 'A').charAt(0).toUpperCase() }}</div>
+        <div>
+          <div class="sb-name">{{ adminName }}</div>
+          <div class="sb-role">Administrateur</div>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()">Déconnexion</button>
+    </div>
+  </aside>
+
+  <!-- Main scrollable -->
+  <main class="main">
+    <section class="admin-section">
+      <div class="container">
+
+        <div class="admin-header">
+          <div class="header-left">
+            <span class="eyebrow">TABLEAU DE BORD</span>
+            <h2>Gestion des <em>demandes</em></h2>
+            <p class="subtitle">Consultez et traitez toutes les demandes clients en temps réel.</p>
+          </div>
+          <button class="btn-refresh" (click)="load()">🔄 Rafraîchir</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-icon">📋</span>
+            <span class="stat-value">{{ counts().all }}</span>
+            <span class="stat-label">Total</span>
+          </div>
+          <div class="stat-card stat-pending">
+            <span class="stat-icon">⏳</span>
+            <span class="stat-value">{{ counts().pending }}</span>
+            <span class="stat-label">En attente</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">🚕</span>
+            <span class="stat-value">{{ counts().booking }}</span>
+            <span class="stat-label">Courses</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">🎉</span>
+            <span class="stat-value">{{ counts().event }}</span>
+            <span class="stat-label">Événements</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">🏢</span>
+            <span class="stat-value">{{ counts().b2b }}</span>
+            <span class="stat-label">Entreprises</span>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div class="filter-group">
+            <button class="filter-btn" [class.active]="activeTab() === 'all'"     (click)="activeTab.set('all')">Tous</button>
+            <button class="filter-btn" [class.active]="activeTab() === 'booking'" (click)="activeTab.set('booking')">🚕 Course</button>
+            <button class="filter-btn" [class.active]="activeTab() === 'event'"   (click)="activeTab.set('event')">🎉 Événement</button>
+            <button class="filter-btn" [class.active]="activeTab() === 'b2b'"     (click)="activeTab.set('b2b')">🏢 Entreprise</button>
+          </div>
+          <div class="filter-group">
+            <button class="filter-btn" [class.active]="activeStatus() === 'all'"       (click)="activeStatus.set('all')">Tous statuts</button>
+            <button class="filter-btn" [class.active]="activeStatus() === 'PENDING'"   (click)="activeStatus.set('PENDING')">⏳ Attente</button>
+            <button class="filter-btn" [class.active]="activeStatus() === 'CONFIRMED'" (click)="activeStatus.set('CONFIRMED')">✅ Confirmé</button>
+            <button class="filter-btn" [class.active]="activeStatus() === 'CANCELLED'" (click)="activeStatus.set('CANCELLED')">❌ Annulé</button>
+          </div>
+        </div>
+
+        <div *ngIf="loading()" class="loading-state">
+          <div class="spinner-big"></div>
+          <p>Chargement...</p>
+        </div>
+
+        <div *ngIf="!loading()" class="table-card">
+          <div *ngIf="filtered().length === 0" class="empty-state">
+            <span>📭</span>
+            <p>Aucune demande pour ce filtre.</p>
+          </div>
+
+          <table *ngIf="filtered().length > 0">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Nom / Entreprise</th>
+                <th>Contact</th>
+                <th>Date demande</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let req of filtered()" (click)="open(req)" class="table-row">
+                <td><span class="type-pill">{{ typeLabel(req.type) }}</span></td>
+                <td class="name-cell">
+                  <strong>{{ req.companyName || req.name }}</strong>
+                  <span *ngIf="req.eventType"   class="sub">{{ req.eventType }}</span>
+                  <span *ngIf="req.serviceType" class="sub">{{ req.serviceType }}</span>
+                </td>
+                <td class="contact-cell">
+                  <div>{{ req.phone }}</div>
+                  <div class="email">{{ req.email }}</div>
+                </td>
+                <td>{{ req.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td>
+                  <span class="badge" [ngClass]="statusClass(req.status)">
+                    {{ statusLabel(req.status) }}
+                  </span>
+                </td>
+                <td class="actions-cell" (click)="$event.stopPropagation()">
+                  <ng-container *ngIf="req.status === 'PENDING'; else done">
+                    <button class="btn-confirm" (click)="confirm(req)" [disabled]="actionLoading()">✅</button>
+                    <button class="btn-cancel"  (click)="cancel(req)"  [disabled]="actionLoading()">❌</button>
+                  </ng-container>
+                  <ng-template #done><span class="action-done">—</span></ng-template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Modal -->
+        <div *ngIf="selected()" class="modal-overlay" (click)="close()">
+          <div class="modal-card" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <h3>{{ typeLabel(selected()!.type) }} — Détails</h3>
+              <button class="modal-close" (click)="close()">✕</button>
+            </div>
+            <div class="modal-body">
+              <span class="badge" [ngClass]="statusClass(selected()!.status)">
+                {{ statusLabel(selected()!.status) }}
+              </span>
+              <div class="detail-row"><span>Nom</span>      <strong>{{ selected()!.name }}</strong></div>
+              <div class="detail-row"><span>Téléphone</span><strong>{{ selected()!.phone }}</strong></div>
+              <div class="detail-row"><span>Email</span>    <strong>{{ selected()!.email }}</strong></div>
+
+              <ng-container *ngIf="selected()!.type === 'booking'">
+                <div class="detail-row"><span>Départ</span>     <strong>{{ selected()!.pickup }}</strong></div>
+                <div class="detail-row"><span>Destination</span><strong>{{ selected()!.dropoff }}</strong></div>
+                <div class="detail-row"><span>Date course</span><strong>{{ selected()!.rideDate | date:'dd/MM/yyyy HH:mm' }}</strong></div>
+                <div class="detail-row" *ngIf="selected()!.tripType"><span>Trajet</span><strong>{{ selected()!.tripType }}</strong></div>
+              </ng-container>
+
+              <ng-container *ngIf="selected()!.type === 'event'">
+                <div class="detail-row"><span>Type événement</span><strong>{{ selected()!.eventType }}</strong></div>
+                <div class="detail-row"><span>Date</span>         <strong>{{ selected()!.eventDate }}</strong></div>
+                <div class="detail-row"><span>Heure</span>        <strong>{{ selected()!.startTime }}</strong></div>
+                <div class="detail-row"><span>Nb personnes</span> <strong>{{ selected()!.numberOfPersons }}</strong></div>
+                <div class="detail-row"><span>Nb taxis</span>     <strong>{{ selected()!.numberOfTaxis || 'Non précisé' }}</strong></div>
+                <div class="detail-row" *ngIf="selected()!.tripType"><span>Trajet</span><strong>{{ selected()!.tripType }}</strong></div>
+              </ng-container>
+
+              <ng-container *ngIf="selected()!.type === 'b2b'">
+                <div class="detail-row"><span>Entreprise</span>    <strong>{{ selected()!.companyName }}</strong></div>
+                <div class="detail-row"><span>Responsable</span>   <strong>{{ selected()!.contactName }}</strong></div>
+                <div class="detail-row"><span>Adresse</span>       <strong>{{ selected()!.address }}, {{ selected()!.city }}</strong></div>
+                <div class="detail-row"><span>Service</span>       <strong>{{ selected()!.serviceType }}</strong></div>
+                <div class="detail-row"><span>Courses/jour</span>  <strong>{{ selected()!.dailyRides }}</strong></div>
+                <div class="detail-row"><span>Fréquence</span>     <strong>{{ selected()!.frequency }}</strong></div>
+                <div class="detail-row"><span>Horaire</span>       <strong>{{ selected()!.schedule }}</strong></div>
+                <div class="detail-row"><span>Nb utilisateurs</span><strong>{{ selected()!.usersCount }}</strong></div>
+              </ng-container>
+
+              <div class="detail-row" *ngIf="selected()!.comment">
+                <span>Commentaire</span><strong>{{ selected()!.comment }}</strong>
+              </div>
+            </div>
+            <div class="modal-footer" *ngIf="selected()!.status === 'PENDING'">
+              <button class="btn-modal-confirm" (click)="confirm(selected()!)" [disabled]="actionLoading()">✅ Confirmer</button>
+              <button class="btn-modal-cancel"  (click)="cancel(selected()!)"  [disabled]="actionLoading()">❌ Annuler</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+</div>
